@@ -6,6 +6,16 @@ metadata:
   name: {{ .Values.nodeClass.name }}
 spec:
   role: {{ .Values.nodeClass.role }}
+  # Required on a custom node class: the subnets and security groups its
+  # nodes use (the cluster's own, like Auto Mode's default class).
+  subnetSelectorTerms:
+    {{- range .Values.nodeClass.subnetIds }}
+    - id: {{ . }}
+    {{- end }}
+  securityGroupSelectorTerms:
+    {{- range .Values.nodeClass.securityGroupIds }}
+    - id: {{ . }}
+    {{- end }}
   ephemeralStorage:
     size: {{ .Values.nodeClass.ephemeralStorage | quote }}
   networkPolicy: {{ .Values.nodeClass.networkPolicy }}

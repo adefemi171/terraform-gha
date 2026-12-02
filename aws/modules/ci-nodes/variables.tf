@@ -49,6 +49,16 @@ variable "node_role_name" {
   type        = string
 }
 
+variable "subnet_ids" {
+  description = "Subnets for the runner nodes (the cluster's private subnets)."
+  type        = list(string)
+}
+
+variable "security_group_ids" {
+  description = "Security groups for the runner nodes: the eks-auto module's cluster_primary_security_group_id."
+  type        = list(string)
+}
+
 variable "node_class_name" {
   description = "Name of the runner node class. Not \"default\", which Auto Mode owns."
   type        = string

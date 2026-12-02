@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.10" # S3 backend locking (use_lockfile)
+  required_version = ">= 1.17" # 1.10+ for S3 backend locking (use_lockfile)
   required_providers {
     aws = {
       source  = "hashicorp/aws"

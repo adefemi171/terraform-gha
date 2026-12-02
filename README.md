@@ -71,7 +71,7 @@ Both are built from the modules in [`aws/modules`](aws/modules):
 
 ### Requirements
 
-- Terraform 1.6+ and the AWS CLI, signed in to the target account.
+- Terraform 1.17+ and the AWS CLI, signed in to the target account.
 - A **GitHub App** installed on the repository or organization, with
   *Administration: read and write* (repository runners) or *Self-hosted
   runners: read and write* (organization runners). Store it in Secrets

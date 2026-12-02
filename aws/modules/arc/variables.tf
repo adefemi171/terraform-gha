@@ -31,8 +31,8 @@ variable "github_app_secret_id" {
   type        = string
 }
 
-variable "github_app_k8s_secret" {
-  description = "Name of the Kubernetes secret the scale sets read."
+variable "github_app_config_name" {
+  description = "Name of the Kubernetes object holding the GitHub App configuration that the scale sets read."
   type        = string
   default     = "arc-github-app"
 }

@@ -36,7 +36,7 @@ resource "kubernetes_namespace_v1" "runners" {
 
 resource "kubernetes_secret_v1" "github_app" {
   metadata {
-    name      = var.github_app_k8s_secret
+    name      = var.github_app_config_name
     namespace = kubernetes_namespace_v1.runners.metadata[0].name
   }
   data = {

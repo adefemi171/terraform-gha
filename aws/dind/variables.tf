@@ -1,54 +1,65 @@
-# Cluster Config Variables
-variable "cluster_name" {}
+variable "region" {
+  type    = string
+  default = "eu-central-1"
+}
 
-variable "cluster_version" {}
+variable "name" {
+  description = "Name of the cluster and its VPC."
+  type        = string
+  default     = "actions-runners"
+}
 
-variable "cluster_endpoint_public_access" {}
+variable "vpc_cidr" {
+  type    = string
+  default = "10.40.0.0/16"
+}
 
-variable "managed_node_groups_name" {}
+variable "kubernetes_version" {
+  type    = string
+  default = "1.37"
+}
 
-variable "node_group_defaults_instance_types" {}
+variable "api_allowed_cidrs" {
+  description = "Addresses allowed to reach the cluster's API endpoint."
+  type        = list(string)
+}
 
-variable "eks_managed_node_group_min_size" {}
+variable "admin_principal_arns" {
+  type    = map(string)
+  default = {}
+}
 
-variable "eks_managed_node_group_max_size" {}
+variable "github_config_url" {
+  description = "The repository, organization or enterprise URL the runners register with."
+  type        = string
+}
 
-variable "eks_managed_node_group_desired_size" {}
+variable "github_app_secret_id" {
+  description = "Secrets Manager secret with the GitHub App (app_id, installation_id, private_key)."
+  type        = string
+}
 
-variable "node_group_instance_types" {}
+variable "runner_label" {
+  description = "The scale set's name, which workflows use in runs-on."
+  type        = string
+  default     = "arc-dind"
+}
 
-variable "create_aws_auth_configmap" {}
+variable "max_runners" {
+  type    = number
+  default = 3
+}
 
-variable "manage_aws_auth_configmap" {}
+variable "max_cpu" {
+  description = "Upper bound on the runner pool's total vCPUs (memory is 4 GiB per vCPU), which caps its cost."
+  type        = number
+  default     = 16
+}
 
-variable "enable_metrics_server" {}
-
-variable "enable_kube_prometheus_stack" {}
-
-variable "enable_aws_load_balancer_controller" {}
-
-variable "region" {}
-
-variable "environment" {}
-
-variable "terraform_tag" {}
-
-#EKS Role Variables
-variable "actions_cluster_role_name" {}
-
-variable "ebs_role_name" {}
-
-variable "ebs_service_account_namespace" {}
-
-variable "ebs_service_account_name" {}
-
-#ARC Chart Variables
-variable "arc_controller_namespace" {}
-
-variable "arc_controller_chart_version" {}
-
-variable "arc_runner_namespace" {}
-
-variable "arc_runner_chart_version" {}
-
-variable "arc_runner_config" {}
+variable "tags" {
+  type = map(string)
+  default = {
+    Project   = "terraform-gha"
+    Terraform = "true"
+  }
+}

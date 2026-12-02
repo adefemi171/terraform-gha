@@ -18,6 +18,8 @@ help:
 	$(info Usage: make <target>)
 	$(info )		
 	$(info Available targets:)
+	$(info - plan-aws-dind / plan-aws-k8s:  shows what the AWS EKS setups would create, without creating anything)
+	$(info - validate:  checks formatting and validates the AWS setups, offline)
 	$(info - create-aws-dind:  creates the GitHub Actions Runner using DinD (Docker in Docker) as container mode in AWS EKS)
 	$(info - create-aws-k8s:  creates the GitHub Actions Runner using Kubernetes as container mode in AWS EKS)
 	$(info - create-kind-dind:  creates the GitHub Actions Runner using DinD (Docker in Docker) as container mode in a Kind cluster)
@@ -35,13 +37,32 @@ help:
 create-aws-dind:
 	cd aws/dind && \
 	terraform init -upgrade && \
-	terraform apply -auto-approve -var-file=terraform.tfvars
+	terraform apply
 
 .PHONY: create-aws-k8s
 create-aws-k8s:
 	cd aws/k8s && \
 	terraform init -upgrade && \
-	terraform apply -auto-approve -var-file=terraform.tfvars
+	terraform apply
+
+.PHONY: plan-aws-dind
+plan-aws-dind:
+	cd aws/dind && \
+	terraform init -upgrade && \
+	terraform plan
+
+.PHONY: plan-aws-k8s
+plan-aws-k8s:
+	cd aws/k8s && \
+	terraform init -upgrade && \
+	terraform plan
+
+.PHONY: validate
+validate:
+	terraform fmt -check -recursive && \
+	for dir in aws/k8s aws/dind; do \
+		(cd $$dir && terraform init -backend=false -input=false >/dev/null && terraform validate) || exit 1; \
+	done
 
 .PHONY: create-kind-dind
 create-kind-dind:
@@ -70,18 +91,12 @@ create-minikube-k8s:
 .PHONY: cleanup-aws-dind
 cleanup-aws-dind:
 	cd aws/dind && \
-	terraform destroy -auto-approve -var-file=terraform.tfvars && \
-	rm -f *-config || echo "Config file not found, skipping" && \
-	rm -f *.tfstate || echo "State file not found, skipping" && \
-	rm -f *.tfstate.backup || echo "State backup file not found, skipping"
+	terraform destroy
 
 .PHONY: cleanup-aws-k8s
 cleanup-aws-k8s:
 	cd aws/k8s && \
-	terraform destroy -auto-approve -var-file=terraform.tfvars && \
-	rm -f *-config || echo "Config file not found, skipping" && \
-	rm -f *.tfstate || echo "State file not found, skipping" && \
-	rm -f *.tfstate.backup || echo "State backup file not found, skipping"
+	terraform destroy
 
 .PHONY: cleanup-kind-dind
 cleanup-kind-dind:

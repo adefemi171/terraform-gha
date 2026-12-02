@@ -1,61 +1,32 @@
 provider "aws" {
   region = var.region
-
-}
-
-data "aws_ecrpublic_authorization_token" "token" {
-  provider = aws
-}
-
-provider "kubernetes" {
-  host                   = module.action_cluster.action_cluster_endpoint
-  cluster_ca_certificate = base64decode(module.action_cluster.action_cluster_certificate_authority_data)
-
-  exec {
-    api_version = "client.authentication.k8s.io/v1beta1"
-    command     = "aws"
-    args = [
-      "eks",
-      "get-token",
-      "--cluster-name",
-      module.action_cluster.actions_cluster_name
-    ]
+  default_tags {
+    tags = var.tags
   }
 }
 
-provider "kubectl" {
-  apply_retry_count      = 5
-  host                   = module.action_cluster.action_cluster_endpoint
-  cluster_ca_certificate = base64decode(module.action_cluster.action_cluster_certificate_authority_data)
-  load_config_file       = false
-
-  exec {
+locals {
+  kube_exec = {
     api_version = "client.authentication.k8s.io/v1beta1"
     command     = "aws"
-    args = [
-      "eks",
-      "get-token",
-      "--cluster-name",
-      module.action_cluster.actions_cluster_name
-    ]
+    args        = ["eks", "get-token", "--cluster-name", module.cluster.cluster_name, "--region", var.region]
+  }
+}
+
+provider "kubernetes" {
+  host                   = module.cluster.cluster_endpoint
+  cluster_ca_certificate = base64decode(module.cluster.cluster_certificate_authority_data)
+  exec {
+    api_version = local.kube_exec.api_version
+    command     = local.kube_exec.command
+    args        = local.kube_exec.args
   }
 }
 
 provider "helm" {
-  kubernetes {
-    host                   = module.action_cluster.action_cluster_endpoint
-    cluster_ca_certificate = base64decode(module.action_cluster.action_cluster_certificate_authority_data)
-
-    exec {
-      api_version = "client.authentication.k8s.io/v1beta1"
-      command     = "aws"
-      args = [
-        "eks",
-        "get-token",
-        "--cluster-name",
-        module.action_cluster.actions_cluster_name
-      ]
-    }
+  kubernetes = {
+    host                   = module.cluster.cluster_endpoint
+    cluster_ca_certificate = base64decode(module.cluster.cluster_certificate_authority_data)
+    exec                   = local.kube_exec
   }
 }
-

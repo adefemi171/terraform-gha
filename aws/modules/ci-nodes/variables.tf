@@ -1,0 +1,80 @@
+variable "release_name" {
+  type    = string
+  default = "ci-nodes"
+}
+
+variable "namespace" {
+  type    = string
+  default = "ci-nodes"
+}
+
+variable "node_pools" {
+  description = <<-EOT
+    Auto Mode node pools by name. Pods pick one with the node selector
+    ci.runner/pool: <name> (and a toleration when the pool has taints).
+    cpuLimit and memoryLimit cap the pool's total size, which caps its cost.
+  EOT
+  type = map(object({
+    capacityTypes      = list(string)
+    instanceCategories = list(string)
+    instanceCpu        = optional(list(string))
+    minGeneration      = optional(number)
+    architectures      = optional(list(string))
+    cpuLimit           = number
+    memoryLimit        = string
+    consolidateAfter   = optional(string)
+    expireAfter        = optional(string)
+    taints = optional(list(object({
+      key    = string
+      value  = string
+      effect = string
+    })))
+  }))
+}
+
+variable "storage_classes" {
+  description = "EBS storage classes by name (Auto Mode's own EBS driver). Auto Mode creates none."
+  type = map(object({
+    default       = optional(bool, false)
+    type          = optional(string)
+    iops          = optional(number)
+    throughput    = optional(number)
+    reclaimPolicy = optional(string)
+  }))
+  default = {}
+}
+
+variable "node_role_name" {
+  description = "IAM role of the runner nodes: the eks-auto module's node_iam_role_name."
+  type        = string
+}
+
+variable "node_class_name" {
+  description = "Name of the runner node class. Not \"default\", which Auto Mode owns."
+  type        = string
+  default     = "runners"
+}
+
+variable "node_ephemeral_storage" {
+  description = "Each runner node's disk, for images and job containers."
+  type        = string
+  default     = "100Gi"
+}
+
+variable "enable_network_policies" {
+  description = "Turn on NetworkPolicy enforcement (the amazon-vpc-cni ConfigMap). Without it, NetworkPolicy objects have no effect."
+  type        = bool
+  default     = true
+}
+
+variable "network_policy_default" {
+  description = "What pods with no NetworkPolicy may do: DefaultAllow, or DefaultDeny (which also blocks DNS until a policy allows it)."
+  type        = string
+  default     = "DefaultAllow"
+}
+
+variable "network_policy_event_logs" {
+  description = "Log allowed and denied connections on the nodes (/var/log/aws-routed-eni/network-policy-agent.log)."
+  type        = bool
+  default     = false
+}

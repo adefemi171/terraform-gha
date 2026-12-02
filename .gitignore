@@ -2,7 +2,10 @@
 
 .terraform.*
 
-terraform.*.*
+# Real variable and backend files; the *.example files are committed.
+*.tfvars
+backend.tf
+terraform.tfstate.backup
 
 terraform.tfstate*
 

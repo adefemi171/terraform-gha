@@ -1,0 +1,48 @@
+{{- range $name, $pool := .Values.nodePools }}
+---
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: {{ $name }}
+spec:
+  template:
+    metadata:
+      labels:
+        ci.runner/pool: {{ $name }}
+    spec:
+      nodeClassRef:
+        group: eks.amazonaws.com
+        kind: NodeClass
+        name: {{ $.Values.nodeClass.name }}
+      expireAfter: {{ $pool.expireAfter | default "336h" }}
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: {{ toJson $pool.capacityTypes }}
+        - key: kubernetes.io/arch
+          operator: In
+          values: {{ toJson ($pool.architectures | default (list "amd64")) }}
+        - key: eks.amazonaws.com/instance-category
+          operator: In
+          values: {{ toJson $pool.instanceCategories }}
+        - key: eks.amazonaws.com/instance-generation
+          operator: Gt
+          values: [{{ $pool.minGeneration | default 6 | quote }}]
+        {{- with $pool.instanceCpu }}
+        - key: eks.amazonaws.com/instance-cpu
+          operator: In
+          values: {{ toJson . }}
+        {{- end }}
+      {{- with $pool.taints }}
+      taints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  limits:
+    cpu: {{ $pool.cpuLimit | quote }}
+    memory: {{ $pool.memoryLimit }}
+  disruption:
+    # Runners are short-lived: remove a node only once it is empty, never by
+    # moving a running job.
+    consolidationPolicy: WhenEmpty
+    consolidateAfter: {{ $pool.consolidateAfter | default "5m" }}
+{{- end }}

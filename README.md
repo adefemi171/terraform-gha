@@ -51,42 +51,65 @@ This project will be supporting the following providers:
 
 ## Deploying to AWS EKS
 
-### Requirements for AWS EKS
+The AWS setups run on **EKS Auto Mode**: AWS launches, patches and removes the
+nodes, so there is no node group to manage. Runner nodes come from a node pool
+that allows spot and on-demand instances, capped by `max_cpu`, and are removed
+once they are empty, so an idle cluster costs only the control plane and the
+NAT gateway.
 
-The following tools are required for deploying GitHub Actions Runner Controller on AWS EKS (tested only on public clusters):
+| Directory | Container mode | Default `runs-on` label |
+|---|---|---|
+| [`aws/k8s`](aws/k8s) | Kubernetes (each job step in its own pod) | `arc-runners` |
+| [`aws/dind`](aws/dind) | Docker-in-Docker (privileged sidecar) | `arc-dind` |
 
-- `docker` (up and running)
-- `awscli`
-- `aws secret and access key`
-- `kubectl`
-- `eksctl`
-- `terraform` (1.0+)
-- `helm` (3.0+)
-- `make`
+Both are built from the modules in [`aws/modules`](aws/modules):
 
-#### Using Container Mode as DinD in AWS EKS
+- `network`: a VPC across three zones, one NAT gateway, and a free S3 gateway endpoint.
+- `eks-auto`: the cluster, with access entries instead of the `aws-auth` ConfigMap.
+- `ci-nodes`: Auto Mode node pools on their own node class (disk size, network policy enforcement on), and EBS storage classes, as a local Helm chart. Auto Mode creates no storage class itself.
+- `arc`: the Actions Runner Controller and its runner scale sets, authenticated as a GitHub App.
 
-The bootstrapping and configuration of cluster can be performed with the command:
+### Requirements
+
+- Terraform 1.17+ and the AWS CLI, signed in to the target account.
+- A **GitHub App** installed on the repository or organization, with
+  *Administration: read and write* (repository runners) or *Self-hosted
+  runners: read and write* (organization runners). Store it in Secrets
+  Manager as JSON:
+
+  ```sh
+  aws secretsmanager create-secret --name actions-runners/github-app \
+    --secret-string "$(jq -n --arg id APP_ID --arg inst INSTALLATION_ID \
+      --rawfile key app.private-key.pem \
+      '{app_id: $id, installation_id: $inst, private_key: $key}')"
+  ```
+
+  The key is read at apply time and never goes in a variable. It does end
+  up in Terraform state, so keep state in a private, encrypted bucket.
+
+### Plan and apply
 
 ```sh
-cd aws/dind
+cd aws/k8s                                   # or aws/dind
+cp terraform.tfvars.example terraform.tfvars # then edit it
+cp backend.tf.example backend.tf             # optional: state in S3
 terraform init
-terraform apply -var-file=terraform.tfvars
+terraform plan
+terraform apply
 ```
 
-To update the cluster, there are variables that can be changed, and it is located in the [terraform.tfvars](aws/dind/terraform.tfvars).
+Set `api_allowed_cidrs` to your own address: the cluster API is public but
+limited to it. `make plan-aws-k8s` and `make validate` (offline) help too.
 
-#### Using Container Mode as Kubernetes in AWS EKS
+Then use the label in a workflow:
 
-The bootstrapping and configuration of cluster can be performed with the command:
-
-```sh
-cd aws/k8s
-terraform init
-terraform apply -var-file=terraform.tfvars
+```yaml
+jobs:
+  build:
+    runs-on: arc-runners
 ```
 
-To update the cluster, there are variables that can be changed, and it is located in the [terraform.tfvars](aws/k8s/terraform.tfvars).
+Remove everything with `terraform destroy` in the same directory.
 
 ## Deploying to KinD
 

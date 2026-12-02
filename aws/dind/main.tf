@@ -24,7 +24,9 @@ module "cluster" {
 module "nodes" {
   source = "../modules/ci-nodes"
 
-  node_role_name = module.cluster.node_iam_role_name
+  node_role_name     = module.cluster.node_iam_role_name
+  subnet_ids         = module.network.private_subnet_ids
+  security_group_ids = [module.cluster.cluster_primary_security_group_id]
 
   node_pools = {
     runners = {

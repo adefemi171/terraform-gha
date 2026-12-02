@@ -28,6 +28,11 @@ spec:
         - key: eks.amazonaws.com/instance-generation
           operator: Gt
           values: [{{ $pool.minGeneration | default 6 | quote }}]
+        {{- with $pool.zones }}
+        - key: topology.kubernetes.io/zone
+          operator: In
+          values: {{ toJson . }}
+        {{- end }}
         {{- with $pool.instanceCpu }}
         - key: eks.amazonaws.com/instance-cpu
           operator: In

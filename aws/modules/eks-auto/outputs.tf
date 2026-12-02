@@ -22,3 +22,8 @@ output "oidc_provider_arn" {
 output "service_cidr" {
   value = module.eks.cluster_service_cidr
 }
+
+output "cluster_primary_security_group_id" {
+  description = "The security group EKS creates for the cluster; Auto Mode's nodes use it."
+  value       = module.eks.cluster_primary_security_group_id
+}

@@ -12,6 +12,8 @@ resource "helm_release" "ci_nodes" {
     nodeClass = {
       name                   = var.node_class_name
       role                   = var.node_role_name
+      subnetIds              = var.subnet_ids
+      securityGroupIds       = var.security_group_ids
       ephemeralStorage       = var.node_ephemeral_storage
       networkPolicy          = var.network_policy_default
       networkPolicyEventLogs = var.network_policy_event_logs ? "Enabled" : "Disabled"

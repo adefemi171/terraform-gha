@@ -13,6 +13,8 @@ variable "node_pools" {
     Auto Mode node pools by name. Pods pick one with the node selector
     ci.runner/pool: <name> (and a toleration when the pool has taints).
     cpuLimit and memoryLimit cap the pool's total size, which caps its cost.
+    zones limits the pool to those availability zones: set it when its pods
+    use an EBS volume, which can attach only in the zone it was created in.
   EOT
   type = map(object({
     capacityTypes      = list(string)
@@ -20,6 +22,7 @@ variable "node_pools" {
     instanceCpu        = optional(list(string))
     minGeneration      = optional(number)
     architectures      = optional(list(string))
+    zones              = optional(list(string))
     cpuLimit           = number
     memoryLimit        = string
     consolidateAfter   = optional(string)
@@ -47,6 +50,16 @@ variable "storage_classes" {
 variable "node_role_name" {
   description = "IAM role of the runner nodes: the eks-auto module's node_iam_role_name."
   type        = string
+}
+
+variable "subnet_ids" {
+  description = "Subnets for the runner nodes (the cluster's private subnets)."
+  type        = list(string)
+}
+
+variable "security_group_ids" {
+  description = "Security groups for the runner nodes: the eks-auto module's cluster_primary_security_group_id."
+  type        = list(string)
 }
 
 variable "node_class_name" {

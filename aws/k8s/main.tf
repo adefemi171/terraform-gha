@@ -23,6 +23,8 @@ module "cluster" {
 module "nodes" {
   source = "../modules/ci-nodes"
 
+  node_role_name = module.cluster.node_iam_role_name
+
   node_pools = {
     runners = {
       capacityTypes      = ["spot", "on-demand"]

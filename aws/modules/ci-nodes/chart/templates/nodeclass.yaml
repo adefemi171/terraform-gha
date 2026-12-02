@@ -1,0 +1,23 @@
+{{- /* A node class for the runner pools: Auto Mode's "default" one can't
+change the nodes' disk or network policy enforcement. */}}
+apiVersion: eks.amazonaws.com/v1
+kind: NodeClass
+metadata:
+  name: {{ .Values.nodeClass.name }}
+spec:
+  role: {{ .Values.nodeClass.role }}
+  ephemeralStorage:
+    size: {{ .Values.nodeClass.ephemeralStorage | quote }}
+  networkPolicy: {{ .Values.nodeClass.networkPolicy }}
+  networkPolicyEventLogs: {{ .Values.nodeClass.networkPolicyEventLogs }}
+{{- if .Values.networkPolicyController }}
+---
+# Turns on NetworkPolicy enforcement in Auto Mode.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: amazon-vpc-cni
+  namespace: kube-system
+data:
+  enable-network-policy-controller: "true"
+{{- end }}

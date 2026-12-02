@@ -9,5 +9,13 @@ resource "helm_release" "ci_nodes" {
   values = [yamlencode({
     nodePools      = var.node_pools
     storageClasses = var.storage_classes
+    nodeClass = {
+      name                   = var.node_class_name
+      role                   = var.node_role_name
+      ephemeralStorage       = var.node_ephemeral_storage
+      networkPolicy          = var.network_policy_default
+      networkPolicyEventLogs = var.network_policy_event_logs ? "Enabled" : "Disabled"
+    }
+    networkPolicyController = var.enable_network_policies
   })]
 }

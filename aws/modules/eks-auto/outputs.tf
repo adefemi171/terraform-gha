@@ -18,3 +18,7 @@ output "node_iam_role_name" {
 output "oidc_provider_arn" {
   value = module.eks.oidc_provider_arn
 }
+
+output "service_cidr" {
+  value = module.eks.cluster_service_cidr
+}

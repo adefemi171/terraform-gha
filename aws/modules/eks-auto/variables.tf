@@ -46,3 +46,9 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "service_cidr" {
+  description = "The cluster's service address range. The kubernetes service gets its .1 address and cluster DNS its .10."
+  type        = string
+  default     = "172.20.0.0/16"
+}

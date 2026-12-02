@@ -13,7 +13,7 @@ spec:
       nodeClassRef:
         group: eks.amazonaws.com
         kind: NodeClass
-        name: default
+        name: {{ $.Values.nodeClass.name }}
       expireAfter: {{ $pool.expireAfter | default "336h" }}
       requirements:
         - key: karpenter.sh/capacity-type

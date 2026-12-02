@@ -33,6 +33,10 @@ module "eks" {
     node_pools = ["system"]
   }
 
+  # Fixed, so the kubernetes service (.1) and DNS (.10) addresses are known
+  # in advance, for network policies.
+  service_ipv4_cidr = var.service_cidr
+
   vpc_id     = var.vpc_id
   subnet_ids = var.subnet_ids
 

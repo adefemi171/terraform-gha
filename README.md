@@ -66,7 +66,7 @@ Both are built from the modules in [`aws/modules`](aws/modules):
 
 - `network`: a VPC across three zones, one NAT gateway, and a free S3 gateway endpoint.
 - `eks-auto`: the cluster, with access entries instead of the `aws-auth` ConfigMap.
-- `ci-nodes`: Auto Mode node pools and EBS storage classes, as a local Helm chart.
+- `ci-nodes`: Auto Mode node pools on their own node class (disk size, network policy enforcement on), and EBS storage classes, as a local Helm chart. Auto Mode creates no storage class itself.
 - `arc`: the Actions Runner Controller and its runner scale sets, authenticated as a GitHub App.
 
 ### Requirements

@@ -21,6 +21,12 @@ variable "single_nat_gateway" {
   default     = true
 }
 
+variable "enable_nat_gateway" {
+  description = "Create the NAT gateway and the private subnets' default route to it. Before turning it off, route the private subnets elsewhere (private_route_table_ids)."
+  type        = bool
+  default     = true
+}
+
 variable "tags" {
   description = "Tags for every resource."
   type        = map(string)

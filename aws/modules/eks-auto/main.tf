@@ -40,5 +40,21 @@ module "eks" {
   vpc_id     = var.vpc_id
   subnet_ids = var.subnet_ids
 
+  # Control-plane logs: only the types switched on, and a log group only
+  # when there is at least one.
+  enabled_log_types                      = local.log_types
+  create_cloudwatch_log_group            = length(local.log_types) > 0
+  cloudwatch_log_group_retention_in_days = var.log_retention_days
+
   tags = var.tags
+}
+
+locals {
+  log_types = [for type, on in {
+    api               = var.log_api
+    audit             = var.log_audit
+    authenticator     = var.log_authenticator
+    controllerManager = var.log_controller_manager
+    scheduler         = var.log_scheduler
+  } : type if on]
 }

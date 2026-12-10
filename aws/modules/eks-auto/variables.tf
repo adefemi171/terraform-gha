@@ -52,3 +52,41 @@ variable "service_cidr" {
   type        = string
   default     = "172.20.0.0/16"
 }
+
+# Control-plane logs, one switch per log type. The first three are on by
+# default, as before; turn them all off to skip CloudWatch (and its cost).
+variable "log_api" {
+  description = "Send the Kubernetes API server log to CloudWatch."
+  type        = bool
+  default     = true
+}
+
+variable "log_audit" {
+  description = "Send the Kubernetes audit log to CloudWatch."
+  type        = bool
+  default     = true
+}
+
+variable "log_authenticator" {
+  description = "Send the IAM authenticator log to CloudWatch."
+  type        = bool
+  default     = true
+}
+
+variable "log_controller_manager" {
+  description = "Send the controller manager log to CloudWatch."
+  type        = bool
+  default     = false
+}
+
+variable "log_scheduler" {
+  description = "Send the scheduler log to CloudWatch."
+  type        = bool
+  default     = false
+}
+
+variable "log_retention_days" {
+  description = "Days CloudWatch keeps the control-plane logs."
+  type        = number
+  default     = 90
+}

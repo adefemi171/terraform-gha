@@ -7,7 +7,9 @@ resource "helm_release" "ci_nodes" {
   chart            = "${path.module}/chart"
 
   values = [yamlencode({
-    nodePools      = var.node_pools
+    nodePools = { for name, pool in var.node_pools : name => merge(pool, {
+      memoryLimit = coalesce(pool.memoryLimit, "${pool.cpuLimit * 8}Gi")
+    }) }
     storageClasses = var.storage_classes
     nodeClass = {
       name                   = var.node_class_name

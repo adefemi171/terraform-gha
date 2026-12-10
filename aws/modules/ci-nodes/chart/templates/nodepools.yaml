@@ -27,7 +27,7 @@ spec:
           values: {{ toJson $pool.instanceCategories }}
         - key: eks.amazonaws.com/instance-generation
           operator: Gt
-          values: [{{ $pool.minGeneration | default 6 | quote }}]
+          values: [{{ $pool.minGeneration | default 4 | quote }}]
         {{- with $pool.zones }}
         - key: topology.kubernetes.io/zone
           operator: In

@@ -51,7 +51,7 @@ variable "max_runners" {
 }
 
 variable "max_cpu" {
-  description = "Upper bound on the runner pool's total vCPUs (memory is 4 GiB per vCPU), which caps its cost."
+  description = "Upper bound on the runner pool's total vCPUs (memory is 8 GiB per vCPU), which caps its cost."
   type        = number
   default     = 16
 }

@@ -15,17 +15,25 @@ variable "node_pools" {
     cpuLimit and memoryLimit cap the pool's total size, which caps its cost.
     zones limits the pool to those availability zones: set it when its pods
     use an EBS volume, which can attach only in the zone it was created in.
+
+    The defaults favour spot: capacityTypes spot first with on-demand as
+    the fallback, instanceCategories m and r, minGeneration 4 (generation 5
+    and up), consolidateAfter 5m, and memoryLimit 8 GiB per vCPU of
+    cpuLimit. More categories and generations give spot more capacity pools
+    to pick from before it falls back to on-demand. The memory default
+    leaves room for r types (8 GiB per vCPU), so cpuLimit, not memory, caps
+    the pool.
   EOT
   type = map(object({
-    capacityTypes      = list(string)
-    instanceCategories = list(string)
+    capacityTypes      = optional(list(string), ["spot", "on-demand"])
+    instanceCategories = optional(list(string), ["m", "r"])
     instanceCpu        = optional(list(string))
-    minGeneration      = optional(number)
+    minGeneration      = optional(number, 4)
     architectures      = optional(list(string))
     zones              = optional(list(string))
     cpuLimit           = number
-    memoryLimit        = string
-    consolidateAfter   = optional(string)
+    memoryLimit        = optional(string)
+    consolidateAfter   = optional(string, "5m")
     expireAfter        = optional(string)
     taints = optional(list(object({
       key    = string

@@ -14,6 +14,12 @@ variable "vpc_cidr" {
   default = "10.40.0.0/16"
 }
 
+variable "nat_type" {
+  description = "\"gateway\" (managed NAT gateway) or \"instance\" (a small NAT instance, cheaper for steady traffic)."
+  type        = string
+  default     = "gateway"
+}
+
 variable "kubernetes_version" {
   type    = string
   default = "1.37"

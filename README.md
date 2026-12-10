@@ -84,6 +84,31 @@ Both are built from the modules in [`aws/modules`](aws/modules):
   #   "${module.image_cache.image_prefixes["ecr-public"]}/docker/library/alpine"
   ```
 
+### Keeping costs down
+
+- **Spot pool breadth.** A `ci-nodes` pool asks for spot first and falls
+  back to on-demand only when spot has no capacity for any type it allows.
+  The defaults allow `m` and `r` types of generation 5 and up, which gives
+  spot many capacity pools to choose from. Narrowing `instanceCategories`,
+  raising `minGeneration` or pinning `instanceCpu` means more on-demand
+  nodes. `memoryLimit` defaults to 8 GiB per vCPU so `r` types (more memory
+  per vCPU) still fit, and `cpuLimit` caps the pool. A job on a reclaimed
+  spot node fails and can be rerun.
+- **Idle nodes.** `consolidateAfter` (5 minutes by default) removes an
+  empty node. Shorter saves idle time; longer lets back-to-back jobs reuse
+  a node.
+- **One zone.** Traffic between zones is billed both ways. If runners pull
+  a lot from each other, a cache or a NAT, keep them in one zone: set
+  `zones` on the pool and pass that zone's subnet to `ci-nodes`. The
+  control plane keeps its subnets in every zone.
+- **NAT instance or gateway.** A NAT gateway bills per hour and per GB.
+  `nat_type = "instance"` in the `network` module uses one small EC2
+  instance instead, which costs only its hourly price but caps sustained
+  throughput. The S3 gateway endpoint is free and keeps S3 traffic off NAT
+  either way.
+- **Control-plane logs.** EKS control-plane logs go to CloudWatch, which
+  bills for ingestion and storage. Turn off the log types nobody reads.
+
 ### Requirements
 
 - Terraform 1.17+ and the AWS CLI, signed in to the target account.

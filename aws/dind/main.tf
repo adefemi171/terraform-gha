@@ -30,11 +30,10 @@ module "nodes" {
   security_group_ids = [module.cluster.cluster_primary_security_group_id]
 
   node_pools = {
+    # The module's defaults: spot first, m and r types of generation 5 and
+    # up, 8 GiB per vCPU, empty nodes removed after 5 minutes.
     runners = {
-      capacityTypes      = ["spot", "on-demand"]
-      instanceCategories = ["c", "m"]
-      cpuLimit           = var.max_cpu
-      memoryLimit        = "${var.max_cpu * 4}Gi"
+      cpuLimit = var.max_cpu
     }
   }
   storage_classes = {

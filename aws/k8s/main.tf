@@ -5,6 +5,7 @@ module "network" {
   name               = var.name
   cidr               = var.vpc_cidr
   single_nat_gateway = true
+  nat_type           = var.nat_type
   tags               = var.tags
 }
 

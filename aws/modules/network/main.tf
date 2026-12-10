@@ -1,6 +1,6 @@
-# A VPC for the runners: public subnets (for the NAT gateway), private subnets
-# for the nodes, and a free S3 gateway endpoint so cache and image traffic to
-# S3 doesn't go through NAT.
+# A VPC for the runners: public subnets (for the NAT gateway or instance),
+# private subnets for the nodes, and a free S3 gateway endpoint so cache and
+# image traffic to S3 doesn't go through NAT.
 data "aws_availability_zones" "available" {
   state = "available"
 }
@@ -20,7 +20,10 @@ module "vpc" {
   private_subnets = [for i, _ in local.azs : cidrsubnet(var.cidr, 4, i)]
   public_subnets  = [for i, _ in local.azs : cidrsubnet(var.cidr, 8, i + 48)]
 
-  enable_nat_gateway     = true
+  # With nat_type = "instance" there is no managed gateway (nat-instance.tf).
+  # single_nat_gateway still sets the route table layout: one private route
+  # table for every subnet, or one per zone.
+  enable_nat_gateway     = var.nat_type == "gateway"
   single_nat_gateway     = var.single_nat_gateway
   one_nat_gateway_per_az = !var.single_nat_gateway
 

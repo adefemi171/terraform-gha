@@ -68,6 +68,21 @@ Both are built from the modules in [`aws/modules`](aws/modules):
 - `eks-auto`: the cluster, with access entries instead of the `aws-auth` ConfigMap.
 - `ci-nodes`: Auto Mode node pools on their own node class (disk size, network policy enforcement on), and EBS storage classes, as a local Helm chart. Auto Mode creates no storage class itself.
 - `arc`: the Actions Runner Controller and its runner scale sets, authenticated as a GitHub App.
+- `image-cache` (optional, not used by the examples): an ECR pull-through cache of public registries, plus `ecr.api` and `ecr.dkr` endpoints, so image pulls stay in the VPC and skip the NAT. Point your runner and job images at its `image_prefixes`:
+
+  ```hcl
+  module "image_cache" {
+    source = "../modules/image-cache"
+
+    name                = var.name
+    node_role_name      = module.cluster.node_iam_role_name
+    vpc_id              = module.network.vpc_id
+    vpc_cidr            = var.vpc_cidr
+    endpoint_subnet_ids = [module.network.private_subnet_ids[0]]
+  }
+  # public.ecr.aws/docker/library/alpine ->
+  #   "${module.image_cache.image_prefixes["ecr-public"]}/docker/library/alpine"
+  ```
 
 ### Requirements
 
